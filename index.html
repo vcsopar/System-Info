@@ -84,16 +84,15 @@
 
 <script>
   
-    fetch('http://ip-api.com/json/?lang=es')
+    fetch('https://ipapi.co/json/')
         .then(response => response.json())
         .then(data => {
-            document.getElementById('ip').textContent = data.query;
-            document.getElementById('operator').textContent = data.isp;
+            document.getElementById('ip').textContent = data.ip;
+            document.getElementById('operator').textContent = data.org || "No disponible";
         })
         .catch(error => {
-            document.getElementById('ip').textContent = "Error al consultar";
+            document.getElementById('ip').textContent = "Error de conexión segura";
             document.getElementById('operator').textContent = "No disponible";
-            console.error("Error con la API de IP:", error);
         });
 
     if (navigator.getBattery) {
