@@ -1,1 +1,147 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Información de mi Dispositivo</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background-color: #1e1e1e;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            width: 90%;
+            max-width: 450px;
+        }
+        h2 {
+            text-align: center;
+            color: #00adb5;
+            margin-top: 0;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+        }
+        .info-group {
+            margin: 15px 0;
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.1em;
+        }
+        .label {
+            color: #888;
+            font-weight: bold;
+        }
+        .value {
+            color: #eee;
+            text-align: right;
+        }
+        .loading {
+            color: #ffb703;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Datos de tu Conexión y Dispositivo</h2>
+    
+    <div class="info-group">
+        <span class="label">Dirección IP:</span>
+        <span id="ip" class="value loading">Cargando...</span>
+    </div>
+    
+    <div class="info-group">
+        <span class="label">Proveedor / Operador:</span>
+        <span id="operator" class="value loading">Cargando...</span>
+    </div>
+
+    <div class="info-group">
+        <span class="label">Nivel de Batería:</span>
+        <span id="battery" class="value loading">Cargando...</span>
+    </div>
+
+    <div class="info-group">
+        <span class="label">Sistema Operativo:</span>
+        <span id="os" class="value">Detectando...</span>
+    </div>
+
+    <div class="info-group">
+        <span class="label">Marca / Modelo:</span>
+        <span id="device" class="value">Detectando...</span>
+    </div>
+</div>
+
+<script>
+  
+    fetch('http://ip-api.com/json/?lang=es')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('ip').textContent = data.query;
+            document.getElementById('operator').textContent = data.isp;
+        })
+        .catch(error => {
+            document.getElementById('ip').textContent = "Error al consultar";
+            document.getElementById('operator').textContent = "No disponible";
+            console.error("Error con la API de IP:", error);
+        });
+
+    if (navigator.getBattery) {
+        navigator.getBattery().then(function(battery) {
+            function updateBatteryInfo() {
+               
+                let level = Math.round(battery.level * 100) + "%";
+                if (battery.charging) {
+                    level += " (Cargando)";
+                }
+                document.getElementById('battery').textContent = level;
+            }
+            
+            updateBatteryInfo();
+            battery.addEventListener('levelchange', updateBatteryInfo);
+            battery.addEventListener('chargingchange', updateBatteryInfo);
+        });
+    } else {
+        document.getElementById('battery').textContent = "No soportado por este navegador";
+    }
+
+    const userAgent = navigator.userAgent;
+    let os = "Desconocido";
+    let device = "Desconocido";
+
+    if (userAgent.indexOf("Win") !== -1) os = "Windows";
+    if (userAgent.indexOf("Mac") !== -1 && userAgent.indexOf("iPhone") === -1 && userAgent.indexOf("iPad") === -1) os = "macOS";
+    if (userAgent.indexOf("Linux") !== -1 && userAgent.indexOf("Android") === -1) os = "Linux";
+    if (userAgent.indexOf("Android") !== -1) os = "Android";
+    if (userAgent.indexOf("iPhone") !== -1) os = "iOS (iPhone)";
+    if (userAgent.indexOf("iPad") !== -1) os = "iOS (iPad)";
+
+    document.getElementById('os').textContent = os;
+
+    if (/android/i.test(userAgent)) {
+        const matches = userAgent.match(/\(([^)]+)\)/);
+        if (matches && matches[1]) {
+            const parts = matches[1].split(';');
+            device = parts[parts.length - 1].trim();
+        }
+    } else if (/iPhone|iPad/i.test(userAgent)) {
+        device = "Apple " + (userAgent.indexOf("iPhone") !== -1 ? "iPhone" : "iPad");
+    } else {
+        device = "Computadora / Dispositivo de Escritorio";
+    }
+
+    document.getElementById('device').textContent = device;
+</script>
+
+</body>
+</html>
